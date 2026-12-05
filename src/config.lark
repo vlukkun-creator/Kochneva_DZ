@@ -1,0 +1,21 @@
+start: declaration* value
+declaration: /def\b/ NAME ":=" value
+
+?value: NUMBER                         -> number
+      | STRING                         -> string
+      | array
+      | expression
+
+array: "<<" (value ("," value)*)? ">>"
+expression: "^[" item+ "]"
+?item: value
+     | NAME                            -> reference
+     | OPERATION                       -> operation
+
+NAME: /[A-Z]+(?![A-Za-z0-9_])/
+NUMBER: /[1-9][0-9]*(?![A-Za-z0-9_])/
+STRING: /@"[^"\r\n]*"/
+OPERATION: /[+*-]|(?:max|sqrt)(?:\(\))?(?![A-Za-z0-9_])/
+
+%import common.WS
+%ignore WS
