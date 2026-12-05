@@ -1,5 +1,5 @@
 start: declaration* value
-declaration: /def\b/ NAME ":=" value
+declaration: _DEF NAME ":=" value
 
 ?value: NUMBER                         -> number
       | STRING                         -> string
@@ -12,6 +12,7 @@ expression: "^[" item+ "]"
      | NAME                            -> reference
      | OPERATION                       -> operation
 
+_DEF: /def\b/
 NAME: /[A-Z]+(?![A-Za-z0-9_])/
 NUMBER: /[1-9][0-9]*(?![A-Za-z0-9_])/
 STRING: /@"[^"\r\n]*"/

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from lark import Lark, UnexpectedInput
+from lark import Lark, UnexpectedInput, UnexpectedToken
 
 
 class ConfigError(ValueError):
@@ -24,11 +24,9 @@ def parse_config(text):
     except UnexpectedInput as error:
         line = error.line
         column = error.column
-        if getattr(error, "token", None) is not None:
-            if error.token.type == "$END":
-                line = text.count("\n") + 1
-                column = len(text.rsplit("\n", 1)[-1]) + 1
+        if isinstance(error, UnexpectedToken) and error.token.type == "$END":
+            line = text.count("\n") + 1
+            column = len(text.rsplit("\n", 1)[-1]) + 1
         raise ConfigError(
-            f"Синтаксическая ошибка: строка {line}, столбец {column}.\n"
-            f"{error.get_context(text).rstrip()}"
+            f"Синтаксическая ошибка: строка {line}, столбец {column}."
         ) from None
